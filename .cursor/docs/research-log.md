@@ -116,3 +116,55 @@
   - Đoạn 2,5–6 s tốc độ về khoảng 17 px/s, gần mặt bằng nhiễu. Đoạn 11,5–14 s hông thấp nhưng trung vị vẫn 154 px/s, nên chưa gọi là bất động. Chưa xem video để phân biệt người còn cựa với khung xương rung.
   - Tương quan bước nhảy `y` giữa hai hông trên clip đứng yên là 0,91. Tâm hông vì vậy chỉ ổn hơn từng hông một chút trên clip này.
   - Hai clip chưa phải dữ liệu té ngã.
+
+
+## 2026-10-09 — Milestone 2.2 (`ngoi_dung`)
+- Mục tiêu: Lọc keypoint yếu, vá lỗ ngắn, làm mượt một track. Chưa phát hiện té ngã.
+- Cấu hình: `research/scripts/m2_2_smooth.py`, `--kp-conf 0.5`, `--max-gap-s 0.2`, `--window-s 0.2`, method median.
+- Commit: `2ec902b`
+- Kết quả (pixel giữa hai frame, tâm hông, 523 frame, track_id 1, vắng 0):
+  - Bị loại vì confidence < 0,5: 373. Nội suy: 14. Còn thiếu: 359.
+  - `|dy|` raw: trung vị 2,47, P95 20,42, max 37,67 (khớp M1.4).
+  - `|dy|` median: trung vị 0,90, P95 14,44, max 29,79.
+- Nhận xét: rung nhỏ giảm; hai lần hạ người vẫn còn trên biểu đồ.
+
+
+## 2026-10-11 — Milestone 2.3 (`ngoi_dung`)
+- Mục tiêu: Bốn đặc trưng mỗi frame từ chuỗi đã mượt.
+- Cấu hình: `configs/features.json` (`speed_window_s` 0,1, `scale_window_s` 2,0, `scale_quantile` 0,9, `min_keypoints_for_motion` 8).
+- Commit: chưa commit (script `m2_3_features.py`)
+- Kết quả (523 frame, 30 FPS, bước tốc độ 3 frame, thước đo 60 frame; thước cơ thể trung vị 256 px):
+  - `hip_drop_speed_norm`: thiếu 0,6%, trung vị 0,001, max 2,863 thân/giây
+  - `torso_angle_deg`: thiếu 1,7%, trung vị 4,060, max 106,204°
+  - `box_aspect`: thiếu 0%, trung vị 0,441, max 0,835
+  - `motion_energy`: thiếu 0,8%, trung vị 0,431, max 2,295 thân/giây
+- Nhận xét: khoảng giây 10 thấy cú hạ mạnh (tốc độ dương, góc > 90°, hộp bẹt). Lần hạ đầu clip nhỏ hơn nhiều.
+
+
+## 2026-11-02 — Hoàn thành Phase 2 (thêm `dung_yen` + Milestone 2.4)
+- Mục tiêu: Cùng pipeline 2.1–2.3 cho clip đứng yên, rồi so đoạn hoạt động trên cả hai clip.
+- Cấu hình:
+  - 2.1: `m2_1_track.py --source ../data/m1_2/dung_yen.mp4` (ByteTrack, conf 0,1, stride 1)
+  - 2.2 / 2.3: cùng tham số với `ngoi_dung`
+  - 2.4: `configs/m2_4_segments.csv` (7 đoạn `ngoi_dung` theo cửa sổ M1.4 + cả clip `dung_yen` 0–15,4 s gán `dung`)
+- Commit: chưa commit (`m2_3_features.py`, `m2_4_compare.py`, `configs/`)
+- Kết quả 2.1 `dung_yen`: 460 frame, 0 frame mất người, track_id 1 suốt clip, 50,6 ms/frame.
+- Kết quả 2.2 `dung_yen`: loại 20 điểm vì confidence; không nội suy. `|dy|` tâm hông raw 0,31 / 2,35 / 8,79 (trung vị / P95 / max); median 0,11 / 1,24 / 5,76.
+- Kết quả 2.3 `dung_yen` (thước đo cơ thể trung vị 250 px, ổn hơn `ngoi_dung` vì không gập người):
+  - `hip_drop_speed_norm`: trung vị 0,001, max 0,375 thân/giây
+  - `torso_angle_deg`: trung vị 0,945, max 4,314°
+  - `box_aspect`: trung vị 0,314, max 0,608
+  - `motion_energy`: trung vị 0,052, max 0,810 thân/giây
+- Kết quả 2.4: 8 đoạn, 2 clip, 5 hoạt động; không cảnh báo lệch config/smoothing. Đơn vị: thân/giây hoặc độ; đoạn = cửa sổ thời gian, chưa phải nhãn sự kiện khóa.
+  - `dung` cả clip `dung_yen`: đỉnh hạ 0,38, cử động trung vị 0,05, góc tv 0,9°
+  - `dung` 7,5–9,5 s `ngoi_dung`: đỉnh hạ 0,37, cử động 0,28, góc tv 5,9°
+  - `ha_nguoi` 0–2,5 s: đỉnh hạ 0,69, góc max 4,2°
+  - `ha_nguoi` 9,5–11,5 s: đỉnh hạ 2,86, góc max 106,2°, box tv 0,75
+  - `ngoi` 2,5–6 s: đỉnh hạ 0,39 (gần `dung`), cử động 0,10, góc tv 1,1°
+  - `o_duoi` 11,5–14 s: đỉnh hạ 0,90, cử động 0,67 — chưa bất động
+- Nhận xét:
+  - Hai đoạn `dung` (clip đứng yên vs đứng giữa hai lần ngồi) gần nhau về đỉnh hạ (~0,37–0,38).
+  - Cú ngồi sâu tách rõ trên tốc độ hạ và góc thân. Cú ngồi nông và lúc đang ngồi không tách khỏi đứng nếu chỉ nhìn đỉnh hạ.
+  - `box_aspect` lúc `o_duoi` và lần hạ 2 đều cao (~0,74–0,75): hộp bẹt khi người thấp, không chỉ khi đang hạ.
+  - Chưa có dữ liệu té ngã. Phase 3 mới quay ngã trên đệm và sinh hoạt Việt Nam.
+- Tiếp theo: Phase 3 — kịch bản quay, quay dữ liệu, gán nhãn sự kiện, chia theo người/phòng, khóa tập test.

@@ -1,0 +1,9 @@
+clip,start_s,end_s,activity
+dung_yen,0.0,15.4,dung
+ngoi_dung,0.0,2.5,ha_nguoi
+ngoi_dung,2.5,6.0,ngoi
+ngoi_dung,6.0,7.5,dung_day
+ngoi_dung,7.5,9.5,dung
+ngoi_dung,9.5,11.5,ha_nguoi
+ngoi_dung,11.5,14.0,o_duoi
+ngoi_dung,14.0,16.0,dung_day
