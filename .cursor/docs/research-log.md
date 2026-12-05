@@ -21,7 +21,7 @@
   - Ảnh: `bus.jpg` (ảnh mẫu Ultralytics), 810×1080 pixel
   - Ngưỡng giữ một người: `--conf 0.5`
   - Ngưỡng gắn ghi chú khớp yếu trong script: 0.5
-- Commit: <điền hash hoặc "chưa commit">
+- Commit: `a9c8348` (script được commit sau khi chạy)
 - Kết quả (đơn vị: 1 ảnh, 3 người; tọa độ pixel; gốc trên-trái; trục y hướng xuống):
   - Shape keypoints: (3, 17, 2)
   - Người #0 — người áo be bên trái, khoanh tay. Box confidence 0.89. Khung (48, 400) → (244, 906). Tỷ lệ rộng/cao 0.39. Mặt đối camera. Mắt cá thấp hơn hông khoảng 200 pixel. Cổ tay có y nhỏ hơn khuỷu. `left_ear` conf 0.43 (tọa độ vẫn nằm trên đầu); các khớp còn lại conf ≥ 0.90.
@@ -45,7 +45,7 @@
   - Video: `data/m1_2/dung_yen.mp4` và `data/m1_2/ngoi_dung.mp4`, cả hai 720×1280, 30 FPS (mỗi frame cách 33.3 ms)
   - Một người trong khung, quay chính diện, trong nhà
   - Codec file kết quả: `mp4v` (Cursor không phát được file này)
-- Commit: chưa commit
+- Commit: `a9c8348` (script được commit sau khi chạy)
 - Kết quả (đơn vị: pixel trên ảnh 720×1280; gốc trên-trái; trục y hướng xuống; người #0 từng frame, chưa có tracking):
   - Đứng yên — 460 frame (khoảng 15.3 giây). Inference trung bình 35.3 ms/frame (trung vị 34.9 ms), khoảng 28.3 frame/giây. Frame không thấy người: 0/460. Frame thấy rõ hông trái: 460/460. Độ lệch chuẩn hông: x = 10.40, y = 4.86. Biên độ max−min: x = 64.9, y = 27.3. Trung vị `|y[t]−y[t−1]|` = 0.33 pixel/frame (N = 460, nên có 459 bước).
   - Ngồi rồi đứng — 523 frame (khoảng 17.4 giây). Inference trung bình 36.7 ms/frame (trung vị 35.4 ms), khoảng 27.3 frame/giây. Frame không thấy người: 0/523. Frame thấy rõ hông trái: 523/523. Độ lệch chuẩn hông: x = 61.87, y = 143.57. Biên độ max−min: x = 292.2, y = 485.8. Trung vị `|y[t]−y[t−1]|`: chưa đo (lần chạy này xong trước khi sửa `y = hip[:, 1]`).
@@ -67,7 +67,7 @@
   - Video: `data/m1_2/dung_yen.mp4`, 720×1280, 30 FPS
   - `--conf 0.5`, `--stride 1`
   - File ra: `data/keypoints/dung_yen.csv`, `data/keypoints/dung_yen.meta.json`
-- Commit: chưa commit
+- Commit: `a078e32` (script được commit sau khi chạy)
 - Kết quả (đơn vị: 1 video, 460 frame; tọa độ pixel; gốc trên-trái; trục y hướng xuống; một dòng CSV = một người trong một frame):
   - `frames_reported` = `frames_read` = `frames_processed` = 460. Không mất frame.
   - Frame có 0 / 1 / 2+ người: 0 / 460 / 0. Số dòng CSV = 460. Số cột = 59 (8 cột chung + 17 khớp × 3).
@@ -95,7 +95,7 @@
   - Tâm hông = `(left_hip_y + right_hip_y) / 2`, chỉ khi cả hai confidence ≥ 0.5
   - `|Δy|` = trị tuyệt đối của `np.diff` sau khi bỏ NaN. Tốc độ = `|Δy| / Δt`, đơn vị pixel/giây
   - Ảnh: `research/runs/m1_4/dung_yen_hip.png`, `research/runs/m1_4/ngoi_dung_hip.png`
-- Commit: chưa commit
+- Commit: `a078e32` (script được commit sau khi chạy)
 - Kết quả (đơn vị: pixel trên ảnh 720×1280; gốc trên-trái; trục y hướng xuống; một bước = hai frame liên tiếp của người #0):
   - Cả hai clip: 0 điểm hông trái và 0 điểm tâm hông bị loại vì confidence thấp.
   - Đứng yên, 460 frame, 459 bước. Hông trái `|Δy|`: trung vị 0,34 px, P95 2,35 px, max 9,20 px. Tốc độ: trung vị 10 px/s, P95 70 px/s, max 276 px/s. Tâm hông `|Δy|`: trung vị 0,31 px, P95 2,35 px, max 8,79 px. Tốc độ: trung vị 9 px/s, P95 71 px/s, max 264 px/s.
@@ -132,7 +132,7 @@
 ## 2026-10-11 — Milestone 2.3 (`ngoi_dung`)
 - Mục tiêu: Bốn đặc trưng mỗi frame từ chuỗi đã mượt.
 - Cấu hình: `configs/features.json` (`speed_window_s` 0,1, `scale_window_s` 2,0, `scale_quantile` 0,9, `min_keypoints_for_motion` 8).
-- Commit: chưa commit (script `m2_3_features.py`)
+- Commit: `573b6cd` (script `m2_3_features.py`, commit sau khi chạy)
 - Kết quả (523 frame, 30 FPS, bước tốc độ 3 frame, thước đo 60 frame; thước cơ thể trung vị 256 px):
   - `hip_drop_speed_norm`: thiếu 0,6%, trung vị 0,001, max 2,863 thân/giây
   - `torso_angle_deg`: thiếu 1,7%, trung vị 4,060, max 106,204°
@@ -147,7 +147,7 @@
   - 2.1: `m2_1_track.py --source ../data/m1_2/dung_yen.mp4` (ByteTrack, conf 0,1, stride 1)
   - 2.2 / 2.3: cùng tham số với `ngoi_dung`
   - 2.4: `configs/m2_4_segments.csv` (7 đoạn `ngoi_dung` theo cửa sổ M1.4 + cả clip `dung_yen` 0–15,4 s gán `dung`)
-- Commit: chưa commit (`m2_3_features.py`, `m2_4_compare.py`, `configs/`)
+- Commit: `573b6cd` (`m2_3_features.py`, `m2_4_compare.py`, `configs/`; commit sau khi chạy)
 - Kết quả 2.1 `dung_yen`: 460 frame, 0 frame mất người, track_id 1 suốt clip, 50,6 ms/frame.
 - Kết quả 2.2 `dung_yen`: loại 20 điểm vì confidence; không nội suy. `|dy|` tâm hông raw 0,31 / 2,35 / 8,79 (trung vị / P95 / max); median 0,11 / 1,24 / 5,76.
 - Kết quả 2.3 `dung_yen` (thước đo cơ thể trung vị 250 px, ổn hơn `ngoi_dung` vì không gập người):
@@ -168,3 +168,17 @@
   - `box_aspect` lúc `o_duoi` và lần hạ 2 đều cao (~0,74–0,75): hộp bẹt khi người thấp, không chỉ khi đang hạ.
   - Chưa có dữ liệu té ngã. Phase 3 mới quay ngã trên đệm và sinh hoạt Việt Nam.
 - Tiếp theo: Phase 3 — kịch bản quay, quay dữ liệu, gán nhãn sự kiện, chia theo người/phòng, khóa tập test.
+
+## 2026-12-04 — Bắt đầu Milestone 3.1 + chốt hướng nghiên cứu
+- Mục tiêu: Chọn dataset công khai đầu tiên, chốt hướng phương pháp và lộ trình học trước khi làm tiếp.
+- Quyết định:
+  - Dataset: UR Fall Detection, chỉ RGB Camera 0 (giống camera trong nhà; ADL chỉ có cam0). Bỏ depth, accelerometer. Camera 1 để dành cho phân tích góc camera.
+  - Làm 3.1 trước 3.2–3.3: cần biết cú ngã thật khác cú ngồi sâu thế nào trước khi viết kịch bản quay.
+  - Method C chuyển từ tùy chọn sang bắt buộc (bản nhẹ, GRU hoặc TCN nhỏ) để so sánh hybrid: đặc trưng thủ công (B1/B2) vs deep learning (C).
+  - Gán nhãn theo sự kiện (đầu/cuối, giây), nhãn theo frame sinh tự động.
+- Giả thuyết 3.1 (ghi TRƯỚC khi có dữ liệu):
+  - Đỉnh tốc độ hạ hông khi ngã > 2,86 thân/giây (cú ngồi sâu ở M2.4).
+  - Sau ngã, góc thân > 60° và duy trì vài giây.
+  - Năng lượng chuyển động sau ngã < 0,67 thân/giây (mức "ở dưới" của M2.4).
+- Việc khác: điền commit hash còn thiếu cho 1.1–2.4 (script được commit sau khi chạy).
+- Tiếp theo: tải `fall-01`, `adl-01` (cam0), chạy 3.1a; song song bắt đầu lộ trình học Cấp 1 (gradient descent).
