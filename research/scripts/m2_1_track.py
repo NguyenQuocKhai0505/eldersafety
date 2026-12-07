@@ -55,8 +55,18 @@ def parse_args() -> argparse.Namespace:
                         help="Thư mục lưu video kiểm tra (chỉ dùng khi có --save-video)")
     parser.add_argument("--overwrite", action="store_true",
                         help="Cho phép ghi đè file đầu ra đã có")
+    parser.add_argument("--crop", default=None,
+                        help="Cắt vùng x1,y1,x2,y2 (pixel) trước khi chạy model, vd 320,0,640,240")
     return parser.parse_args()
 
+def parse_crop(text: str | None) -> tuple[int, int, int, int] | None:
+    """'320,0,640,240' -> (320, 0, 640, 240). Không truyền --crop thì trả về None."""
+    if text is None:
+        return None
+    x1, y1, x2, y2 = (int(part) for part in text.split(","))
+    if x2 <= x1 or y2 <= y1:
+        raise SystemExit(f"--crop không hợp lệ: {text} (cần x1 < x2 và y1 < y2)")
+    return x1, y1, x2, y2
 
 def stop_if_exists(paths: list[Path], overwrite: bool) -> None:
     """Dừng sớm nếu file đầu ra đã có, để không mất dữ liệu cũ."""
@@ -134,6 +144,7 @@ def main() -> None:
     meta_path = out_dir / f"{stem}_track.meta.json"
     video_path = Path(args.video_dir) / f"{stem}_track.mp4"
     outputs = [csv_path, meta_path] + ([video_path] if args.save_video else [])
+
     stop_if_exists(outputs, args.overwrite)
 
     cap = cv2.VideoCapture(args.source)
@@ -144,6 +155,12 @@ def main() -> None:
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     total_reported = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    crop = parse_crop(args.crop)
+    if crop is not None:
+        x1, y1, x2, y2 = crop
+        if x2 > width or y2 > height:
+            raise SystemExit(f"--crop {args.crop} vượt ra ngoài frame {width}x{height}")
+        width, height = x2 - x1, y2 - y1          # từ đây trở đi, "frame" là vùng đã cắt
     print(f"Video: {width}x{height} @ {fps:.1f} FPS, khoảng {total_reported} frame")
 
     model = YOLO(args.model)
@@ -164,6 +181,8 @@ def main() -> None:
         if not ok:
             break
         frame_idx += 1
+        if crop is not None:
+            frame = frame[y1:y2, x1:x2]           # hàng (y) trước, cột (x) sau
         if frame_idx % args.stride != 0:
             continue
         frames_processed += 1
@@ -207,6 +226,7 @@ def main() -> None:
         "frames_read": frame_idx + 1,
         "frames_processed": frames_processed,
         "stride": args.stride,
+        "crop_xyxy": list(crop) if crop is not None else None,
         "model": args.model,
         "tracker": args.tracker,
         "person_conf_threshold": args.conf,
